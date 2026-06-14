@@ -49,6 +49,12 @@ export function Composer({
         placeholder="What needs doing?"
         value={title}
         onChange={(e) => setTitle(e.target.value)}
+        onKeyDown={(e) => {
+          if (e.key === 'Escape' && title) {
+            e.preventDefault();
+            setTitle('');
+          }
+        }}
         autoComplete="off"
         maxLength={120}
         aria-label="Task title"

@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useOptimistic, useState, useTransition } from 'react';
+import { toast } from 'sonner';
 import {
   completeRepeating,
   createOneoffTask,
@@ -12,7 +13,7 @@ import {
   uncompleteSnapshot,
 } from '@/lib/actions/tasks';
 import { saveCache } from '@/lib/cache';
-import type { OneoffTask, RepeatingTask, Task } from '@/lib/drift';
+import { type OneoffTask, type RepeatingTask, type Task, todayIso } from '@/lib/drift';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Composer, type ComposerInput } from './composer';
 import { ConfirmDeleteDialog } from './confirm-delete-dialog';
@@ -37,7 +38,7 @@ type Dialog =
 
 export function DriftClient({
   initialTasks,
-  today,
+  today: initialToday,
 }: {
   initialTasks: Task[];
   today: string;
@@ -50,10 +51,32 @@ export function DriftClient({
   const [, startTransition] = useTransition();
   const [dialog, setDialog] = useState<Dialog>(null);
   const [pendingDelete, setPendingDelete] = useState<Task | null>(null);
+  const [today, setToday] = useState(initialToday);
 
   useEffect(() => {
     saveCache(tasks);
   }, [tasks]);
+
+  // Keep `today` fresh so quadrants don't go stale overnight. We check every
+  // minute and on visibility changes — both are cheap and cover backgrounded
+  // tabs that wake up later.
+  useEffect(() => {
+    function check() {
+      setToday((prev) => {
+        const fresh = todayIso();
+        return fresh === prev ? prev : fresh;
+      });
+    }
+    const id = setInterval(check, 60_000);
+    function onVisible() {
+      if (!document.hidden) check();
+    }
+    document.addEventListener('visibilitychange', onVisible);
+    return () => {
+      clearInterval(id);
+      document.removeEventListener('visibilitychange', onVisible);
+    };
+  }, []);
 
   function commit(mutate: Mutator, action: () => Promise<Task[]>) {
     startTransition(async () => {
@@ -63,6 +86,9 @@ export function DriftClient({
         setTasks(next);
       } catch (err) {
         console.error('Mutation failed:', err);
+        // Distinguish "you're offline" from other errors so the toast is useful.
+        const offline = typeof navigator !== 'undefined' && !navigator.onLine;
+        toast.error(offline ? 'You’re offline — change not saved' : 'Couldn’t save change');
       }
     });
   }
