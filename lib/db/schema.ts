@@ -38,6 +38,11 @@ export const tasks = pgTable(
     rrule: text('rrule'),
     rruleDtstart: date('rrule_dtstart', { mode: 'string' }),
 
+    // For a done one-off that is a completion snapshot of a repeating task:
+    // points back to the source row so unchecking can roll the source back.
+    // Null for everything else.
+    completionOf: uuid('completion_of'),
+
     scatter: real('scatter').notNull(),
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),

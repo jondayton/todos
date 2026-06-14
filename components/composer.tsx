@@ -13,7 +13,13 @@ export type ComposerInput = {
   baseImportance: number;
 };
 
-export function Composer({ onCreate }: { onCreate: (input: ComposerInput) => void }) {
+export function Composer({
+  onCreate,
+  onAddRepeating,
+}: {
+  onCreate: (input: ComposerInput) => void;
+  onAddRepeating: () => void;
+}) {
   const [title, setTitle] = useState('');
   const [urgent, setUrgent] = useState('');
   const [deadline, setDeadline] = useState('');
@@ -82,9 +88,14 @@ export function Composer({ onCreate }: { onCreate: (input: ComposerInput) => voi
             step={1}
           />
         </div>
-        <Button type="submit" disabled={!title.trim()}>
-          Add task
-        </Button>
+        <div className="ml-auto flex gap-2">
+          <Button type="button" variant="outline" onClick={onAddRepeating}>
+            Repeating…
+          </Button>
+          <Button type="submit" disabled={!title.trim()}>
+            Add task
+          </Button>
+        </div>
       </div>
     </form>
   );

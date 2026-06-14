@@ -16,6 +16,9 @@ export type OneoffTask = {
   urgent: IsoDate | null;
   deadline: IsoDate | null;
   scatter: number; // 0..1, stable seed for matrix jitter
+  // For a done one-off that is a completion snapshot of a repeating task,
+  // points back to the source repeating task's id. Null for plain one-offs.
+  completionOf: string | null;
 };
 
 export type RepeatingTask = {

@@ -30,6 +30,7 @@ function oneoff(overrides: Partial<OneoffTask> = {}): OneoffTask {
     urgent: null,
     deadline: null,
     scatter: 0.5,
+    completionOf: null,
     ...overrides,
   };
 }

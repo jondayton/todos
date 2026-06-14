@@ -12,7 +12,7 @@ import {
 } from '@/lib/drift';
 
 type Callbacks = {
-  onToggleDone: (id: string) => void;
+  onToggleDone: (task: Task) => void;
   onDelete: (id: string) => void;
   onEdit: (task: Task) => void;
 };
@@ -78,9 +78,15 @@ function TaskRow({
       <input
         type="checkbox"
         checked={task.done}
-        onChange={() => onToggleDone(task.id)}
+        onChange={() => onToggleDone(task)}
         className="size-4"
-        aria-label={task.done ? 'Mark not done' : 'Mark done'}
+        aria-label={
+          task.kind === 'repeating'
+            ? 'Complete this occurrence'
+            : task.done
+              ? 'Mark not done'
+              : 'Mark done'
+        }
       />
       <span
         className={`flex-1 text-sm ${task.done ? 'text-muted-foreground line-through' : ''}`}
@@ -88,12 +94,10 @@ function TaskRow({
         {task.title}
       </span>
       <span className="text-muted-foreground text-xs">{whenLabel(task, today)}</span>
-      <div className="flex items-center gap-1 opacity-0 transition group-hover:opacity-100">
-        {task.kind === 'oneoff' && (
-          <Button variant="ghost" size="icon" onClick={() => onEdit(task)} aria-label="Edit task">
-            <Pencil className="size-4" />
-          </Button>
-        )}
+      <div className="flex items-center gap-1">
+        <Button variant="ghost" size="icon" onClick={() => onEdit(task)} aria-label="Edit task">
+          <Pencil className="size-4" />
+        </Button>
         <Button
           variant="ghost"
           size="icon"

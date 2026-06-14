@@ -126,10 +126,7 @@ export function TaskEditDialog({
               <Button
                 type="button"
                 variant="ghost"
-                onClick={() => {
-                  onDelete(task.id);
-                  onClose();
-                }}
+                onClick={() => onDelete(task.id)}
                 aria-label="Delete task"
               >
                 <Trash2 className="size-4" />

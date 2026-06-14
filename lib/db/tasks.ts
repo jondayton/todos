@@ -19,6 +19,7 @@ export function rowToTask(row: TaskRow): Task {
       urgent: row.urgent,
       deadline: row.deadline,
       scatter: row.scatter,
+      completionOf: row.completionOf,
     };
   }
   return {
