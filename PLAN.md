@@ -225,11 +225,12 @@ Things to fix during the redesign:
 
 ```
 app/
-  layout.tsx                   // server, shell
+  layout.tsx                   // server, shell + ClerkProvider
   page.tsx                     // server, fetches tasks, sweeps, passes to client
+  sign-in/[[...sign-in]]/page.tsx
+  sign-up/[[...sign-up]]/page.tsx
   api/
     tz/route.ts                // optional: explicit endpoint for setting tz cookie
-  (auth)/...                   // Clerk
 components/
   composer.tsx                 // client
   list-view.tsx                // client
@@ -240,12 +241,14 @@ components/
 lib/
   drift.ts                     // pure: progress, quadrantOf, sweep, importance helpers
   rrule.ts                     // thin wrapper over rrule.js
+  utils.ts                     // shadcn cn() helper
   db/
     schema.ts                  // Drizzle schema
     index.ts                   // db client
   actions/
     tasks.ts                   // Server Actions: create/update/toggle/delete
   cache.ts                     // localStorage read-cache helpers
+proxy.ts                       // Clerk auth proxy (was `middleware.ts` pre-Next 16)
 ```
 
 `lib/drift.ts` stays dependency-free (no React, no Drizzle) so it can be unit-tested without spinning up the framework. The matrix's `progress`, `quadrantOf`, and `spreadY` functions from the prototype move here verbatim, retyped.
