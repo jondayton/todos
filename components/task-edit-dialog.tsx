@@ -1,6 +1,7 @@
 'use client';
 
 import { type FormEvent, useState } from 'react';
+import { Check, Trash2, Undo2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -26,10 +27,14 @@ export function TaskEditDialog({
   task,
   onClose,
   onSave,
+  onToggleDone,
+  onDelete,
 }: {
   task: OneoffTask;
   onClose: () => void;
   onSave: (input: EditInput) => void;
+  onToggleDone: (id: string) => void;
+  onDelete: (id: string) => void;
 }) {
   const [title, setTitle] = useState(task.title);
   const [urgent, setUrgent] = useState(task.urgent ?? '');
@@ -52,7 +57,7 @@ export function TaskEditDialog({
     <Dialog open onOpenChange={(open) => !open && onClose()}>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
-          <DialogTitle>Edit task</DialogTitle>
+          <DialogTitle className="truncate pr-6">{task.title}</DialogTitle>
         </DialogHeader>
         <form onSubmit={submit} className="space-y-4">
           <div className="space-y-2">
@@ -62,7 +67,6 @@ export function TaskEditDialog({
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               maxLength={120}
-              autoFocus
             />
           </div>
           <div className="grid grid-cols-2 gap-3">
@@ -99,13 +103,46 @@ export function TaskEditDialog({
               step={1}
             />
           </div>
-          <DialogFooter>
-            <Button type="button" variant="ghost" onClick={onClose}>
-              Cancel
-            </Button>
-            <Button type="submit" disabled={!title.trim()}>
-              Save
-            </Button>
+          <DialogFooter className="flex-row justify-between gap-2 sm:justify-between">
+            <div className="flex gap-2">
+              <Button
+                type="button"
+                variant="secondary"
+                onClick={() => {
+                  onToggleDone(task.id);
+                  onClose();
+                }}
+              >
+                {task.done ? (
+                  <>
+                    <Undo2 className="size-4" /> Reopen
+                  </>
+                ) : (
+                  <>
+                    <Check className="size-4" /> Complete
+                  </>
+                )}
+              </Button>
+              <Button
+                type="button"
+                variant="ghost"
+                onClick={() => {
+                  onDelete(task.id);
+                  onClose();
+                }}
+                aria-label="Delete task"
+              >
+                <Trash2 className="size-4" />
+              </Button>
+            </div>
+            <div className="flex gap-2">
+              <Button type="button" variant="ghost" onClick={onClose}>
+                Cancel
+              </Button>
+              <Button type="submit" disabled={!title.trim()}>
+                Save
+              </Button>
+            </div>
           </DialogFooter>
         </form>
       </DialogContent>

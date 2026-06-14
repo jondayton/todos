@@ -9,7 +9,9 @@ import {
 } from '@/lib/actions/tasks';
 import { saveCache } from '@/lib/cache';
 import type { OneoffTask, Task } from '@/lib/drift';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Composer, type ComposerInput } from './composer';
+import { MatrixView } from './matrix-view';
 import { TaskEditDialog, type EditInput } from './task-edit-dialog';
 import { TaskList } from './task-list';
 
@@ -104,18 +106,35 @@ export function DriftClient({
   return (
     <div className="space-y-6">
       <Composer onCreate={handleCreate} />
-      <TaskList
-        tasks={optimisticTasks}
-        today={today}
-        onToggleDone={handleToggleDone}
-        onDelete={handleDelete}
-        onEdit={(task) => task.kind === 'oneoff' && setEditing(task)}
-      />
+      <Tabs defaultValue="list">
+        <TabsList>
+          <TabsTrigger value="list">List</TabsTrigger>
+          <TabsTrigger value="matrix">Matrix</TabsTrigger>
+        </TabsList>
+        <TabsContent value="list" className="mt-4">
+          <TaskList
+            tasks={optimisticTasks}
+            today={today}
+            onToggleDone={handleToggleDone}
+            onDelete={handleDelete}
+            onEdit={(task) => task.kind === 'oneoff' && setEditing(task)}
+          />
+        </TabsContent>
+        <TabsContent value="matrix" className="mt-4">
+          <MatrixView
+            tasks={optimisticTasks}
+            today={today}
+            onSelect={(task) => task.kind === 'oneoff' && setEditing(task)}
+          />
+        </TabsContent>
+      </Tabs>
       {editing && (
         <TaskEditDialog
           task={editing}
           onClose={() => setEditing(null)}
           onSave={handleEditSave}
+          onToggleDone={handleToggleDone}
+          onDelete={handleDelete}
         />
       )}
     </div>
