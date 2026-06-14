@@ -3,7 +3,6 @@
 import { type FormEvent, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
 import { Slider } from '@/components/ui/slider';
 
 export type ComposerInput = {
@@ -41,7 +40,10 @@ export function Composer({
   }
 
   return (
-    <form onSubmit={submit} className="bg-card space-y-3 rounded-lg border p-4">
+    <form
+      onSubmit={submit}
+      className="bg-card/60 border-border/60 space-y-5 rounded-lg border px-5 py-5 backdrop-blur"
+    >
       <Input
         type="text"
         placeholder="What needs doing?"
@@ -50,12 +52,13 @@ export function Composer({
         autoComplete="off"
         maxLength={120}
         aria-label="Task title"
+        className="!bg-transparent !text-base !shadow-none focus-visible:!ring-0 border-0 border-b border-border/40 rounded-none px-0 focus-visible:border-foreground/60"
       />
-      <div className="flex flex-wrap items-end gap-4">
+      <div className="flex flex-wrap items-end gap-x-8 gap-y-4">
         <div className="flex flex-col gap-1.5">
-          <Label htmlFor="composer-urgent" className="text-xs uppercase tracking-wider">
+          <label htmlFor="composer-urgent" className="label-mono">
             Becomes urgent
-          </Label>
+          </label>
           <Input
             id="composer-urgent"
             type="date"
@@ -65,9 +68,9 @@ export function Composer({
           />
         </div>
         <div className="flex flex-col gap-1.5">
-          <Label htmlFor="composer-deadline" className="text-xs uppercase tracking-wider">
+          <label htmlFor="composer-deadline" className="label-mono">
             Deadline
-          </Label>
+          </label>
           <Input
             id="composer-deadline"
             type="date"
@@ -76,13 +79,16 @@ export function Composer({
             className="w-44"
           />
         </div>
-        <div className="flex min-w-[200px] flex-1 flex-col gap-1.5">
-          <Label className="text-xs uppercase tracking-wider">
-            Importance · <span className="text-foreground font-medium">{importance}</span>
-          </Label>
+        <div className="flex min-w-[220px] flex-1 flex-col gap-1.5">
+          <div className="flex items-baseline justify-between">
+            <span className="label-mono">Importance</span>
+            <span className="text-foreground font-mono text-sm">{importance}</span>
+          </div>
           <Slider
             value={[importance]}
-            onValueChange={(value) => setImportance(Array.isArray(value) ? value[0] : value)}
+            onValueChange={(value) =>
+              setImportance(Array.isArray(value) ? value[0] : value)
+            }
             min={1}
             max={10}
             step={1}

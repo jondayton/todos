@@ -1,14 +1,24 @@
-@import "tailwindcss";
-@import "tw-animate-css";
-@import "shadcn/tailwind.css";
+@import 'tailwindcss';
+@import 'tw-animate-css';
+@import 'shadcn/tailwind.css';
 
 @custom-variant dark (&:is(.dark *));
 
+/* Drift visual identity: editorial warm dark.
+   Palette anchors:
+     bg     #11100d   warm near-black
+     panel  #1a1916   card / surface
+     panel2 #222019   inputs / lifted surface
+     ink    #ECE7DA   warm off-white text
+     line   #34322b   borders
+   Quadrant accents come from the prototype unchanged because they're the
+   product's color memory; the editorial redesign is in the rest of the chrome.
+*/
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --font-sans: var(--font-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-mono: var(--font-mono);
   --font-heading: var(--font-sans);
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
@@ -39,6 +49,10 @@
   --color-popover: var(--popover);
   --color-card-foreground: var(--card-foreground);
   --color-card: var(--card);
+  --color-do: var(--do);
+  --color-schedule: var(--schedule);
+  --color-delegate: var(--delegate);
+  --color-drop: var(--drop);
   --radius-sm: calc(var(--radius) * 0.6);
   --radius-md: calc(var(--radius) * 0.8);
   --radius-lg: var(--radius);
@@ -48,73 +62,70 @@
   --radius-4xl: calc(var(--radius) * 2.6);
 }
 
+/* Warm cream daytime palette — same editorial identity, light side. */
 :root {
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.205 0 0);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
-  --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
-  --chart-1: oklch(0.87 0 0);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
+  --background: #f5f1e8;
+  --foreground: #2a2620;
+  --card: #fbf8f2;
+  --card-foreground: #2a2620;
+  --popover: #fbf8f2;
+  --popover-foreground: #2a2620;
+  --primary: #2a2620;
+  --primary-foreground: #fbf8f2;
+  --secondary: #ede7d6;
+  --secondary-foreground: #2a2620;
+  --muted: #ede7d6;
+  --muted-foreground: #7a7363;
+  --accent: #ede7d6;
+  --accent-foreground: #2a2620;
+  --destructive: #c14b34;
+  --border: #d8d0bb;
+  --input: #d8d0bb;
+  --ring: #7a7363;
+
+  --do: #c66a36;
+  --schedule: #348e88;
+  --delegate: #a8861a;
+  --drop: #5c577a;
+
+  --chart-1: #c66a36;
+  --chart-2: #348e88;
+  --chart-3: #a8861a;
+  --chart-4: #5c577a;
+  --chart-5: #7a7363;
   --radius: 0.625rem;
-  --sidebar: oklch(0.985 0 0);
-  --sidebar-foreground: oklch(0.145 0 0);
-  --sidebar-primary: oklch(0.205 0 0);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.97 0 0);
-  --sidebar-accent-foreground: oklch(0.205 0 0);
-  --sidebar-border: oklch(0.922 0 0);
-  --sidebar-ring: oklch(0.708 0 0);
 }
 
 .dark {
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.205 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.205 0 0);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.922 0 0);
-  --primary-foreground: oklch(0.205 0 0);
-  --secondary: oklch(0.269 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.269 0 0);
-  --accent-foreground: oklch(0.985 0 0);
-  --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.556 0 0);
-  --chart-1: oklch(0.87 0 0);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
-  --sidebar: oklch(0.205 0 0);
-  --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-primary: oklch(0.488 0.243 264.376);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.269 0 0);
-  --sidebar-accent-foreground: oklch(0.985 0 0);
-  --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.556 0 0);
+  --background: #11100d;
+  --foreground: #ece7da;
+  --card: #1a1916;
+  --card-foreground: #ece7da;
+  --popover: #1a1916;
+  --popover-foreground: #ece7da;
+  --primary: #ece7da;
+  --primary-foreground: #11100d;
+  --secondary: #222019;
+  --secondary-foreground: #ece7da;
+  --muted: #222019;
+  --muted-foreground: #a8a292;
+  --accent: #222019;
+  --accent-foreground: #ece7da;
+  --destructive: #e0573f;
+  --border: #34322b;
+  --input: #34322b;
+  --ring: #a8a292;
+
+  --do: #d87c4a;
+  --schedule: #3fa6a0;
+  --delegate: #c9a227;
+  --drop: #6e6a8f;
+
+  --chart-1: #d87c4a;
+  --chart-2: #3fa6a0;
+  --chart-3: #c9a227;
+  --chart-4: #6e6a8f;
+  --chart-5: #a8a292;
 }
 
 @layer base {
@@ -123,8 +134,31 @@
   }
   body {
     @apply bg-background text-foreground;
+    /* Subtle warm halo behind the header — slightly stronger in light mode
+       since the cream base needs the contrast more than the dark surface. */
+    background-image: radial-gradient(
+      circle at 50% -10%,
+      rgba(216, 124, 74, 0.07),
+      transparent 50%
+    );
+  }
+  .dark body {
+    background-image: radial-gradient(
+      circle at 50% -10%,
+      rgba(216, 124, 74, 0.05),
+      transparent 50%
+    );
   }
   html {
     @apply font-sans;
   }
+}
+
+/* Editorial micro-labels used for quadrant headers, axis captions, etc. */
+.label-mono {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted-foreground);
 }

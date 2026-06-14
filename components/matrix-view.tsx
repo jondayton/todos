@@ -23,21 +23,23 @@ const B = H - 46; // plot bottom
 const midX = (L + R) / 2;
 const midY = (T + B) / 2;
 
-// Same quadrant colors as the prototype. Visual redesign in step 8 will
-// promote these into theme tokens.
+// Quadrant accents — mirror the CSS custom properties in globals.css so the
+// matrix stays visually anchored to the rest of the UI.
 const QUAD_HEX: Record<Quadrant, string> = {
-  do: '#D87C4A',
-  schedule: '#3FA6A0',
-  delegate: '#C9A227',
-  drop: '#6E6A8F',
+  do: '#d87c4a',
+  schedule: '#3fa6a0',
+  delegate: '#c9a227',
+  drop: '#6e6a8f',
 };
 
 const QUAD_TINT: Record<Quadrant, string> = {
-  do: 'rgba(216,124,74,0.045)',
-  schedule: 'rgba(63,166,160,0.05)',
-  delegate: 'rgba(201,162,39,0.045)',
-  drop: 'rgba(110,106,143,0.05)',
+  do: 'rgba(216,124,74,0.055)',
+  schedule: 'rgba(63,166,160,0.060)',
+  delegate: 'rgba(201,162,39,0.055)',
+  drop: 'rgba(110,106,143,0.060)',
 };
+
+const MONO = 'var(--font-mono)';
 
 type DotPlacement = {
   task: Task;
@@ -77,7 +79,7 @@ export function MatrixView({
   }
 
   return (
-    <div className="bg-card overflow-hidden rounded-lg border">
+    <div className="bg-card/60 border-border/60 overflow-hidden rounded-lg border backdrop-blur">
       <svg
         viewBox={`0 0 ${W} ${H}`}
         preserveAspectRatio="xMidYMid meet"
@@ -185,11 +187,12 @@ function QuadrantLabel({
       x={x}
       y={y}
       textAnchor={anchor}
-      fontSize={11}
-      fontWeight={600}
-      letterSpacing={1}
+      fontFamily={MONO}
+      fontSize={10.5}
+      fontWeight={500}
+      letterSpacing={1.6}
       fill={color}
-      opacity={0.85}
+      opacity={0.9}
     >
       {children}
     </text>
@@ -214,8 +217,9 @@ function AxisCaption({
       x={x}
       y={y}
       textAnchor={anchor}
-      fontSize={11}
-      letterSpacing={1.5}
+      fontFamily={MONO}
+      fontSize={10}
+      letterSpacing={2}
       className="fill-muted-foreground"
       transform={rotate}
     >
@@ -279,9 +283,9 @@ function Dot({
       />
       <text
         x={x}
-        y={y - r - 6}
+        y={y - r - 7}
         textAnchor="middle"
-        fontSize={11.5}
+        fontSize={11}
         className="fill-foreground pointer-events-none"
         opacity={0.92}
       >
