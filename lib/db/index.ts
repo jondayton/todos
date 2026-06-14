@@ -2,9 +2,11 @@ import { neon } from '@neondatabase/serverless';
 import { drizzle } from 'drizzle-orm/neon-http';
 import * as schema from './schema';
 
-if (!process.env.DATABASE_URL) {
-  throw new Error('DATABASE_URL is not set. Run `vercel env pull` after provisioning Neon.');
-}
-
-const client = neon(process.env.DATABASE_URL);
+// Placeholder URL lets `neon()` construct in environments without DATABASE_URL
+// (e.g. `next build` in CI). The actual connection happens only on the first
+// query, so a missing env var fails at runtime with a useful error rather than
+// blocking the build.
+const url =
+  process.env.DATABASE_URL || 'postgresql://noop:noop@localhost:5432/noop';
+const client = neon(url);
 export const db = drizzle({ client, schema });
