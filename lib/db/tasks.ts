@@ -19,6 +19,7 @@ export function rowToTask(row: TaskRow): Task {
       urgent: row.urgent,
       deadline: row.deadline,
       scatter: row.scatter,
+      tags: row.tags ?? [],
       completionOf: row.completionOf,
     };
   }
@@ -34,5 +35,6 @@ export function rowToTask(row: TaskRow): Task {
     rruleDtstart: row.rruleDtstart!,
     deadline: row.deadline!,
     scatter: row.scatter,
+    tags: row.tags ?? [],
   };
 }

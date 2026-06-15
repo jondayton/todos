@@ -104,6 +104,7 @@ export function DriftClient({
       urgent: input.urgent,
       deadline: input.deadline,
       scatter: Math.random(),
+      tags: [],
       completionOf: null,
     };
     commit(
@@ -125,6 +126,7 @@ export function DriftClient({
       rruleDtstart: input.rruleDtstart,
       deadline: input.rruleDtstart,
       scatter: Math.random(),
+      tags: [],
     };
     commit(
       (state) => [...state, optimistic],

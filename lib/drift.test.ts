@@ -30,6 +30,7 @@ function oneoff(overrides: Partial<OneoffTask> = {}): OneoffTask {
     urgent: null,
     deadline: null,
     scatter: 0.5,
+    tags: [],
     completionOf: null,
     ...overrides,
   };
@@ -48,6 +49,7 @@ function repeating(overrides: Partial<RepeatingTask> = {}): RepeatingTask {
     rruleDtstart: '2026-01-01',
     deadline: '2026-06-20',
     scatter: 0.5,
+    tags: [],
     ...overrides,
   };
 }
