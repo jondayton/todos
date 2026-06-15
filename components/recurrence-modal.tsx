@@ -23,6 +23,7 @@ import { Slider } from '@/components/ui/slider';
 import type { RepeatingTask } from '@/lib/drift';
 import { formatShort, parseIso } from '@/lib/drift';
 import { cn } from '@/lib/utils';
+import { TagInput } from './tag-input';
 
 type Frequency = 'daily' | 'weekly' | 'monthly' | 'yearly';
 const FREQUENCIES: { value: Frequency; label: string }[] = [
@@ -49,6 +50,7 @@ export type RecurrenceCreateInput = {
   rruleDtstart: string;
   isUrgent: boolean;
   baseImportance: number;
+  tags: string[];
 };
 
 export type RecurrenceEditInput = RecurrenceCreateInput & { id: string };
@@ -61,6 +63,7 @@ export function RecurrenceModal({
   onEdit,
   onComplete,
   onDelete,
+  suggestions,
 }: {
   task: RepeatingTask | null;
   initialAnchor: string;
@@ -69,6 +72,7 @@ export function RecurrenceModal({
   onEdit: (input: RecurrenceEditInput) => void;
   onComplete: (id: string) => void;
   onDelete: (id: string) => void;
+  suggestions: string[];
 }) {
   const initial = useMemo(() => readInitialState(task, initialAnchor), [task, initialAnchor]);
 
@@ -78,6 +82,7 @@ export function RecurrenceModal({
   const [weekdays, setWeekdays] = useState<string[]>(initial.weekdays);
   const [isUrgent, setIsUrgent] = useState(initial.isUrgent);
   const [importance, setImportance] = useState(initial.importance);
+  const [tags, setTags] = useState<string[]>(initial.tags);
 
   const rrule = buildRrule(frequency, weekdays);
   const preview = describeRecurrence(frequency, weekdays, anchor);
@@ -97,6 +102,7 @@ export function RecurrenceModal({
       rruleDtstart: anchor,
       isUrgent,
       baseImportance: importance,
+      tags,
     };
     if (task) onEdit({ id: task.id, ...base });
     else onCreate(base);
@@ -213,6 +219,8 @@ export function RecurrenceModal({
             />
           </div>
 
+          <TagInput value={tags} onChange={setTags} suggestions={suggestions} />
+
           <p className="text-muted-foreground rounded-md bg-muted px-3 py-2 text-xs">{preview}</p>
 
           <DialogFooter className="flex-row justify-between gap-2 sm:justify-between">
@@ -264,6 +272,7 @@ function readInitialState(task: RepeatingTask | null, initialAnchor: string) {
       weekdays: [] as string[],
       isUrgent: false,
       importance: 5,
+      tags: [] as string[],
     };
   }
   const parsed = parseRrule(task.rrule);
@@ -274,6 +283,7 @@ function readInitialState(task: RepeatingTask | null, initialAnchor: string) {
     weekdays: parsed.weekdays,
     isUrgent: task.isUrgent,
     importance: task.baseImportance,
+    tags: task.tags,
   };
 }
 

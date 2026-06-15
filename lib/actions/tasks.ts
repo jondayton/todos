@@ -7,6 +7,7 @@ import { tasks } from '@/lib/db/schema';
 import { rowToTask } from '@/lib/db/tasks';
 import { type Task, sweepRepeatingTask, todayIso } from '@/lib/drift';
 import { nextOccurrenceAfter } from '@/lib/rrule';
+import { normalizeTags } from '@/lib/tags';
 
 async function requireUserId(): Promise<string> {
   const { userId } = await auth();
@@ -54,6 +55,7 @@ export async function createOneoffTask(input: {
   urgent: string | null;
   deadline: string | null;
   baseImportance: number;
+  tags: string[];
 }): Promise<Task[]> {
   const userId = await requireUserId();
   await db.insert(tasks).values({
@@ -64,6 +66,7 @@ export async function createOneoffTask(input: {
     urgent: input.urgent,
     deadline: input.deadline,
     scatter: Math.random(),
+    tags: normalizeTags(input.tags),
   });
   return getTasks();
 }
@@ -74,6 +77,7 @@ export async function editOneoffTask(input: {
   urgent: string | null;
   deadline: string | null;
   baseImportance: number;
+  tags: string[];
 }): Promise<Task[]> {
   const userId = await requireUserId();
   await db
@@ -83,6 +87,7 @@ export async function editOneoffTask(input: {
       urgent: input.urgent,
       deadline: input.deadline,
       baseImportance: clampImportance(input.baseImportance),
+      tags: normalizeTags(input.tags),
       updatedAt: new Date(),
     })
     .where(and(eq(tasks.userId, userId), eq(tasks.id, input.id), eq(tasks.kind, 'oneoff')));
@@ -95,6 +100,7 @@ export async function createRepeatingTask(input: {
   rrule: string;
   rruleDtstart: string;
   baseImportance: number;
+  tags: string[];
 }): Promise<Task[]> {
   const userId = await requireUserId();
   await db.insert(tasks).values({
@@ -109,6 +115,7 @@ export async function createRepeatingTask(input: {
     // read will advance this if dtstart is already in the past.
     deadline: input.rruleDtstart,
     scatter: Math.random(),
+    tags: normalizeTags(input.tags),
   });
   return getTasks();
 }
@@ -120,6 +127,7 @@ export async function editRepeatingTask(input: {
   rrule: string;
   rruleDtstart: string;
   baseImportance: number;
+  tags: string[];
 }): Promise<Task[]> {
   const userId = await requireUserId();
   // We leave `deadline` alone — if the user changes the cadence we want the
@@ -132,6 +140,7 @@ export async function editRepeatingTask(input: {
       rrule: input.rrule,
       rruleDtstart: input.rruleDtstart,
       baseImportance: clampImportance(input.baseImportance),
+      tags: normalizeTags(input.tags),
       updatedAt: new Date(),
     })
     .where(and(eq(tasks.userId, userId), eq(tasks.id, input.id), eq(tasks.kind, 'repeating')));
@@ -162,6 +171,7 @@ export async function completeRepeating(id: string): Promise<Task[]> {
     urgent: null,
     scatter: Math.random(),
     completionOf: task.id,
+    tags: task.tags,
   });
 
   const nextDeadline = nextOccurrenceAfter(task.rrule, task.rruleDtstart, task.deadline);
