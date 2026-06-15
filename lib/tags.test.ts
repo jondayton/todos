@@ -41,6 +41,9 @@ describe('normalizeTag', () => {
     const long = 'a'.repeat(MAX_TAG_LENGTH + 5);
     expect(normalizeTag(long)).toHaveLength(MAX_TAG_LENGTH);
   });
+  it('strips commas so a tag can never split the URL delimiter', () => {
+    expect(normalizeTag('a,b')).toBe('a b');
+  });
 });
 
 describe('normalizeTags', () => {

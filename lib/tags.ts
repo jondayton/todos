@@ -6,9 +6,11 @@ import type { Task } from './drift';
 export const MAX_TAG_LENGTH = 32;
 export const MAX_TAGS_PER_TASK = 10;
 
-// Normalize a single raw tag. Returns null if it reduces to empty.
+// Normalize a single raw tag. Returns null if it reduces to empty. Commas are
+// stripped because comma is both the chip-commit key and the `?tags=` URL
+// delimiter — a tag can never contain one without corrupting that round-trip.
 export function normalizeTag(raw: string): string | null {
-  const cleaned = raw.trim().replace(/\s+/g, ' ').toLowerCase();
+  const cleaned = raw.replace(/,/g, ' ').trim().replace(/\s+/g, ' ').toLowerCase();
   if (cleaned === '') return null;
   return cleaned.slice(0, MAX_TAG_LENGTH);
 }
