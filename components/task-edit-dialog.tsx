@@ -14,6 +14,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Slider } from '@/components/ui/slider';
 import type { OneoffTask } from '@/lib/drift';
+import { TagInput } from './tag-input';
 
 export type EditInput = {
   id: string;
@@ -21,6 +22,7 @@ export type EditInput = {
   urgent: string | null;
   deadline: string | null;
   baseImportance: number;
+  tags: string[];
 };
 
 export function TaskEditDialog({
@@ -29,17 +31,20 @@ export function TaskEditDialog({
   onSave,
   onToggleDone,
   onDelete,
+  suggestions,
 }: {
   task: OneoffTask;
   onClose: () => void;
   onSave: (input: EditInput) => void;
   onToggleDone: (id: string) => void;
   onDelete: (id: string) => void;
+  suggestions: string[];
 }) {
   const [title, setTitle] = useState(task.title);
   const [urgent, setUrgent] = useState(task.urgent ?? '');
   const [deadline, setDeadline] = useState(task.deadline ?? '');
   const [importance, setImportance] = useState(task.baseImportance);
+  const [tags, setTags] = useState<string[]>(task.tags);
 
   function submit(e: FormEvent) {
     e.preventDefault();
@@ -50,6 +55,7 @@ export function TaskEditDialog({
       urgent: urgent || null,
       deadline: deadline || null,
       baseImportance: importance,
+      tags,
     });
   }
 
@@ -103,6 +109,7 @@ export function TaskEditDialog({
               step={1}
             />
           </div>
+          <TagInput value={tags} onChange={setTags} suggestions={suggestions} />
           <DialogFooter className="flex-row justify-between gap-2 sm:justify-between">
             <div className="flex gap-2">
               <Button

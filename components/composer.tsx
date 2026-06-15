@@ -4,25 +4,30 @@ import { type FormEvent, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Slider } from '@/components/ui/slider';
+import { TagInput } from './tag-input';
 
 export type ComposerInput = {
   title: string;
   urgent: string | null;
   deadline: string | null;
   baseImportance: number;
+  tags: string[];
 };
 
 export function Composer({
   onCreate,
   onAddRepeating,
+  suggestions,
 }: {
   onCreate: (input: ComposerInput) => void;
   onAddRepeating: () => void;
+  suggestions: string[];
 }) {
   const [title, setTitle] = useState('');
   const [urgent, setUrgent] = useState('');
   const [deadline, setDeadline] = useState('');
   const [importance, setImportance] = useState(5);
+  const [tags, setTags] = useState<string[]>([]);
 
   function submit(e: FormEvent) {
     e.preventDefault();
@@ -32,11 +37,13 @@ export function Composer({
       urgent: urgent || null,
       deadline: deadline || null,
       baseImportance: importance,
+      tags,
     });
     setTitle('');
     setUrgent('');
     setDeadline('');
     setImportance(5);
+    setTags([]);
   }
 
   return (
@@ -99,6 +106,9 @@ export function Composer({
             max={10}
             step={1}
           />
+        </div>
+        <div className="min-w-[220px] flex-1">
+          <TagInput value={tags} onChange={setTags} suggestions={suggestions} />
         </div>
         <div className="ml-auto flex gap-2">
           <Button type="button" variant="outline" onClick={onAddRepeating}>

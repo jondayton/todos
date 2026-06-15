@@ -1,3 +1,4 @@
+import { Suspense } from 'react';
 import { UserButton } from '@clerk/nextjs';
 import { currentUser } from '@clerk/nextjs/server';
 import { DriftClient } from '@/components/drift-client';
@@ -26,7 +27,9 @@ export default async function Home() {
           <UserButton />
         </div>
       </header>
-      <DriftClient initialTasks={tasks} today={today} />
+      <Suspense fallback={null}>
+        <DriftClient initialTasks={tasks} today={today} />
+      </Suspense>
     </main>
   );
 }
