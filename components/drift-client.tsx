@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useMemo, useOptimistic, useState, useTransition } from 'react';
+import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { toast } from 'sonner';
 import {
   completeRepeating,
@@ -14,11 +15,12 @@ import {
 } from '@/lib/actions/tasks';
 import { saveCache } from '@/lib/cache';
 import { type OneoffTask, type RepeatingTask, type Task, todayIso } from '@/lib/drift';
-import { allTags } from '@/lib/tags';
+import { allTags, filterByTags, normalizeTags } from '@/lib/tags';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Composer, type ComposerInput } from './composer';
 import { ConfirmDeleteDialog } from './confirm-delete-dialog';
 import { MatrixView } from './matrix-view';
+import { TagFilter } from './tag-filter';
 import {
   RecurrenceModal,
   type RecurrenceCreateInput,
@@ -55,6 +57,20 @@ export function DriftClient({
   const [today, setToday] = useState(initialToday);
   const tagOptions = useMemo(() => allTags(optimisticTasks), [optimisticTasks]);
 
+  const router = useRouter();
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
+
+  const selected = useMemo(() => {
+    const raw = searchParams.get('tags');
+    return new Set(raw ? normalizeTags(raw.split(',')) : []);
+  }, [searchParams]);
+
+  const visibleTasks = useMemo(
+    () => filterByTags(optimisticTasks, selected),
+    [optimisticTasks, selected],
+  );
+
   useEffect(() => {
     saveCache(tasks);
   }, [tasks]);
@@ -79,6 +95,21 @@ export function DriftClient({
       document.removeEventListener('visibilitychange', onVisible);
     };
   }, []);
+
+  function writeSelected(next: Set<string>) {
+    const params = new URLSearchParams(searchParams.toString());
+    if (next.size === 0) params.delete('tags');
+    else params.set('tags', [...next].join(','));
+    const query = params.toString();
+    router.replace(query ? `${pathname}?${query}` : pathname, { scroll: false });
+  }
+
+  function toggleTag(tag: string) {
+    const next = new Set(selected);
+    if (next.has(tag)) next.delete(tag);
+    else next.add(tag);
+    writeSelected(next);
+  }
 
   function commit(mutate: Mutator, action: () => Promise<Task[]>) {
     startTransition(async () => {
@@ -248,6 +279,13 @@ export function DriftClient({
         onAddRepeating={() => setDialog({ kind: 'new-repeating' })}
         suggestions={tagOptions}
       />
+      <TagFilter
+        tags={tagOptions}
+        selected={selected}
+        onToggle={toggleTag}
+        onClear={() => writeSelected(new Set())}
+        visibleCount={visibleTasks.length}
+      />
       <Tabs defaultValue="list">
         <TabsList>
           <TabsTrigger value="list">List</TabsTrigger>
@@ -255,7 +293,7 @@ export function DriftClient({
         </TabsList>
         <TabsContent value="list" className="mt-4">
           <TaskList
-            tasks={optimisticTasks}
+            tasks={visibleTasks}
             today={today}
             onToggleDone={handleToggleDone}
             onDelete={handleDelete}
@@ -263,7 +301,7 @@ export function DriftClient({
           />
         </TabsContent>
         <TabsContent value="matrix" className="mt-4">
-          <MatrixView tasks={optimisticTasks} today={today} onSelect={handleSelect} />
+          <MatrixView tasks={visibleTasks} today={today} onSelect={handleSelect} />
         </TabsContent>
       </Tabs>
       {dialog?.kind === 'edit-oneoff' && (
